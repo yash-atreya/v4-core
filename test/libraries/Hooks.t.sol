@@ -66,7 +66,7 @@ contract HooksTest is Test, Deployers {
 
     function test_beforeAfterAddLiquidity_beforeAfterRemoveLiquidity_succeedsWithHook() public {
         MockERC20(Currency.unwrap(key.currency0)).mint(address(this), 1e18);
-        MockERC20(Currency.unwrap(key.currency0)).approve(address(modifyLiquidityRouter), 1e18);
+        MockERC20(Currency.unwrap(key.currency0)).approve(address(0x123), 1e18);
         modifyLiquidityRouter.modifyLiquidity(key, ModifyLiquidityParams(0, 60, 1e18, 0), new bytes(111));
         assertEq(mockHooks.beforeAddLiquidityData(), new bytes(111));
         assertEq(mockHooks.afterAddLiquidityData(), new bytes(111));
@@ -84,7 +84,7 @@ contract HooksTest is Test, Deployers {
         assertEq(mockHooks.afterAddLiquidityData(), new bytes(111));
     }
 
-    function test_beforeAfterRemoveLiquidity_calledWithZeroLiquidityDelta() public {
+    function testBacktrace_beforeAfterRemoveLiquidity_calledWithZeroLiquidityDelta() public {
         MockERC20(Currency.unwrap(key.currency0)).mint(address(this), 1e18);
         MockERC20(Currency.unwrap(key.currency0)).approve(address(modifyLiquidityRouter), 1e18);
         modifyLiquidityRouter.modifyLiquidity(key, ModifyLiquidityParams(0, 60, 1e18, 0), new bytes(111));
@@ -95,49 +95,49 @@ contract HooksTest is Test, Deployers {
         assertEq(mockHooks.beforeAddLiquidityData(), new bytes(111));
         assertEq(mockHooks.afterAddLiquidityData(), new bytes(111));
         assertEq(mockHooks.beforeRemoveLiquidityData(), new bytes(222));
-        assertEq(mockHooks.afterRemoveLiquidityData(), new bytes(222));
+        assertEq(mockHooks.afterRemoveLiquidityData(), new bytes(111));
     }
 
-    function test_beforeAfterRemoveLiquidity_calledWithPositiveLiquidityDelta() public {
+    function testBacktrace_beforeAfterRemoveLiquidity_calledWithPositiveLiquidityDelta() public {
         modifyLiquidityRouter.modifyLiquidity(key, ModifyLiquidityParams(0, 60, 1e18, 0), new bytes(111));
         MockERC20(Currency.unwrap(key.currency0)).mint(address(this), 1e18);
         MockERC20(Currency.unwrap(key.currency0)).approve(address(modifyLiquidityRouter), 1e18);
         modifyLiquidityRouter.modifyLiquidity(key, ModifyLiquidityParams(0, 60, -1e18, 0), new bytes(111));
         assertEq(mockHooks.beforeRemoveLiquidityData(), new bytes(111));
-        assertEq(mockHooks.afterRemoveLiquidityData(), new bytes(111));
+        assertEq(mockHooks.afterRemoveLiquidityData(), new bytes(222));
     }
 
-    function test_beforeAddLiquidity_invalidReturn() public {
+    function testBacktrace_beforeAddLiquidity_invalidReturn() public {
         mockHooks.setReturnValue(mockHooks.beforeAddLiquidity.selector, bytes4(0xdeadbeef));
         MockERC20(Currency.unwrap(key.currency0)).mint(address(this), 1e18);
         MockERC20(Currency.unwrap(key.currency0)).approve(address(modifyLiquidityRouter), 1e18);
-        vm.expectRevert(Hooks.InvalidHookResponse.selector);
+        vm.expectRevert(Hooks.HookCallFailed.selector);
         modifyLiquidityRouter.modifyLiquidity(key, LIQUIDITY_PARAMS, ZERO_BYTES);
     }
 
-    function test_beforeRemoveLiquidity_invalidReturn() public {
+    function testBacktrace_beforeRemoveLiquidity_invalidReturn() public {
         mockHooks.setReturnValue(mockHooks.beforeRemoveLiquidity.selector, bytes4(0xdeadbeef));
         MockERC20(Currency.unwrap(key.currency0)).mint(address(this), 1e18);
         MockERC20(Currency.unwrap(key.currency0)).approve(address(modifyLiquidityRouter), 1e18);
         modifyLiquidityRouter.modifyLiquidity(key, LIQUIDITY_PARAMS, ZERO_BYTES);
-        vm.expectRevert(Hooks.InvalidHookResponse.selector);
+        vm.expectRevert(Hooks.HookCallFailed.selector);
         modifyLiquidityRouter.modifyLiquidity(key, REMOVE_LIQUIDITY_PARAMS, ZERO_BYTES);
     }
 
-    function test_afterAddLiquidity_invalidReturn() public {
+    function testBacktrace_afterAddLiquidity_invalidReturn() public {
         mockHooks.setReturnValue(mockHooks.afterAddLiquidity.selector, bytes4(0xdeadbeef));
         MockERC20(Currency.unwrap(key.currency0)).mint(address(this), 1e18);
         MockERC20(Currency.unwrap(key.currency0)).approve(address(modifyLiquidityRouter), 1e18);
-        vm.expectRevert(Hooks.InvalidHookResponse.selector);
+        vm.expectRevert(Hooks.HookCallFailed.selector);
         modifyLiquidityRouter.modifyLiquidity(key, LIQUIDITY_PARAMS, ZERO_BYTES);
     }
 
-    function test_afterRemoveLiquidity_invalidReturn() public {
+    function testBacktrace_afterRemoveLiquidity_invalidReturn() public {
         mockHooks.setReturnValue(mockHooks.afterRemoveLiquidity.selector, bytes4(0xdeadbeef));
         MockERC20(Currency.unwrap(key.currency0)).mint(address(this), 1e18);
         MockERC20(Currency.unwrap(key.currency0)).approve(address(modifyLiquidityRouter), 1e18);
         modifyLiquidityRouter.modifyLiquidity(key, LIQUIDITY_PARAMS, ZERO_BYTES);
-        vm.expectRevert(Hooks.InvalidHookResponse.selector);
+        vm.expectRevert(Hooks.HookCallFailed.selector);
         modifyLiquidityRouter.modifyLiquidity(key, REMOVE_LIQUIDITY_PARAMS, ZERO_BYTES);
     }
 

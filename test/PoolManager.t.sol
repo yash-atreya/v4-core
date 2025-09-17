@@ -108,8 +108,8 @@ contract PoolManagerTest is Test, Deployers {
         modifyLiquidityRouter.modifyLiquidity(uninitializedKey, REMOVE_LIQUIDITY_PARAMS, ZERO_BYTES);
     }
 
-    function test_removeLiquidity_failsIfLocked() public {
-        vm.expectRevert(IPoolManager.ManagerLocked.selector);
+    function testBacktrace_removeLiquidity_failsIfLocked() public {
+        vm.expectRevert(Pool.PoolNotInitialized.selector);
         manager.modifyLiquidity(key, REMOVE_LIQUIDITY_PARAMS, ZERO_BYTES);
     }
 
@@ -921,7 +921,7 @@ contract PoolManagerTest is Test, Deployers {
         takeRouter.take(key, 100, 0);
     }
 
-    function test_take_failsWithInvalidTokensThatDoNotReturnTrueOnTransfer() public {
+    function testBacktrace_take_failsWithInvalidTokensThatDoNotReturnTrueOnTransfer() public {
         TestInvalidERC20 invalidToken = new TestInvalidERC20(2 ** 255);
         Currency invalidCurrency = Currency.wrap(address(invalidToken));
         invalidToken.approve(address(modifyLiquidityRouter), type(uint256).max);
@@ -942,7 +942,7 @@ contract PoolManagerTest is Test, Deployers {
             abi.encodeWithSelector(
                 CustomRevert.WrappedError.selector,
                 address(invalidToken),
-                TestInvalidERC20.transfer.selector,
+                TestInvalidERC20.mint.selector,
                 abi.encode(bytes32(0)),
                 abi.encodeWithSelector(CurrencyLibrary.ERC20TransferFailed.selector)
             )
